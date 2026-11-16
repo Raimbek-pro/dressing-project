@@ -1,0 +1,225 @@
+---
+- name: Configure Dressing application from scratch
+  hosts: dressing
+  become: true
+
+  vars:
+    project_dir: /opt/dressing-project
+    project_repository: https://github.com/Raimbek-pro/dressing-project.git
+    admin_public_key: "{{ lookup('file', '/home/raimbekq75/.ssh/ansible_dressing2.pub') }}"
+
+  tasks:
+    - name: Install required packages
+      ansible.builtin.apt:
+        name:
+          - git
+          - curl
+          - docker.io
+          - docker-compose
+          - openssh-server
+          - sudo
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Create project users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        shell: /bin/bash
+        create_home: true
+        state: present
+      loop:
+        - admin
+        - frontend
+        - backend
+
+    - name: Configure admin sudo access
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/admin
+        content: "admin ALL=(ALL) NOPASSWD:ALL\n"
+        owner: root
+        group: root
+        mode: "0440"
+        validate: /usr/sbin/visudo -cf %s
+
+    - name: Create admin SSH directory
+      ansible.builtin.file:
+        path: /home/admin/.ssh
+        state: directory
+        owner: admin
+        group: admin
+        mode: "0700"
+
+    - name: Authorize admin SSH key
+      ansible.builtin.lineinfile:
+        path: /home/admin/.ssh/authorized_keys
+        line: "{{ admin_public_key }}"
+        create: true
+        owner: admin
+        group: admin
+        mode: "0600"
+
+    - name: Validate SSH configuration
+      ansible.builtin.command: /usr/sbin/sshd -t
+      changed_when: false
+
+    - name: Enable SSH
+      ansible.builtin.systemd:
+        name: ssh
+        enabled: true
+        state: started
+
+    - name: Clone application repository
+      ansible.builtin.git:
+        repo: "{{ project_repository }}"
+        dest: "{{ project_dir }}"
+        version: HEAD
+        update: true
+      notify: Restart dressing
+
+    - name: Restrict backend directories to backend user
+      ansible.builtin.file:
+        path: "{{ project_dir }}/{{ item }}"
+        state: directory
+        owner: backend
+        group: backend
+        mode: "0750"
+      loop:
+        - db
+        - api
+        - nginx
+      notify: Restart dressing
+
+    - name: Restrict frontend directory to frontend user
+      ansible.builtin.file:
+        path: "{{ project_dir }}/frontend"
+        state: directory
+        owner: frontend
+        group: frontend
+        mode: "0750"
+      notify: Restart dressing
+
+    - name: Set Compose file permissions
+      ansible.builtin.file:
+        path: "{{ project_dir }}/docker-compose.yml"
+        owner: backend
+        group: backend
+        mode: "0640"
+      notify: Restart dressing
+
+    - name: Check Docker Compose plugin
+      ansible.builtin.command: docker compose version
+      register: compose_plugin
+      failed_when: false
+      changed_when: false
+
+    - name: Select Compose command
+      ansible.builtin.set_fact:
+        compose_command: >-
+          {{ '/usr/bin/docker compose'
+             if compose_plugin.rc == 0
+             else '/usr/bin/docker-compose' }}
+
+    - name: Verify selected Compose command
+      ansible.builtin.command: "{{ compose_command }} version"
+      changed_when: false
+
+    - name: Validate application Compose configuration
+      ansible.builtin.command: "{{ compose_command }} config --quiet"
+      args:
+        chdir: "{{ project_dir }}"
+      changed_when: false
+
+    - name: Install Dressing systemd service
+      ansible.builtin.template:
+        src: dressing.service.j2
+        dest: /etc/systemd/system/dressing.service
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart dressing
+
+    - name: Apply pending service changes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable and start Dressing
+      ansible.builtin.systemd:
+        name: dressing
+        daemon_reload: true
+        enabled: true
+        state: started
+
+    # Smoke tests
+    - name: Test project users exist
+      ansible.builtin.command: "id {{ item }}"
+      loop:
+        - admin
+        - frontend
+        - backend
+      changed_when: false
+
+    - name: Test admin sudo privileges
+      ansible.builtin.command: sudo -n -u admin sudo -n true
+      changed_when: false
+
+    - name: Test frontend cannot read backend directory
+      ansible.builtin.command:
+        argv:
+          - sudo
+          - -u
+          - frontend
+          - test
+          - -r
+          - "{{ project_dir }}/api"
+      register: frontend_access
+      changed_when: false
+      failed_when: frontend_access.rc != 1
+
+    - name: Test backend cannot read frontend directory
+      ansible.builtin.command:
+        argv:
+          - sudo
+          - -u
+          - backend
+          - test
+          - -r
+          - "{{ project_dir }}/frontend"
+      register: backend_access
+      changed_when: false
+      failed_when: backend_access.rc != 1
+
+    - name: Test Docker daemon responds
+      ansible.builtin.command: docker info
+      changed_when: false
+
+    - name: Test Dressing service is enabled
+      ansible.builtin.command: systemctl is-enabled dressing
+      changed_when: false
+
+    - name: Test Dressing service is active
+      ansible.builtin.command: systemctl is-active dressing
+      changed_when: false
+
+    - name: Test application API
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/api/items
+        status_code: 200
+        return_content: true
+      register: api_response
+      until: api_response.status | default(0) == 200
+      retries: 30
+      delay: 5
+
+  handlers:
+    - name: Restart dressing
+      ansible.builtin.systemd:
+        name: dressing
+        daemon_reload: true
+        enabled: true
+        state: restarted

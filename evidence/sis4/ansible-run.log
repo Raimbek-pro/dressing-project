@@ -1,0 +1,96 @@
+
+PLAY [Configure Dressing application from scratch] *****************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'newvm' is using the discovered Python interpreter at '/usr/bin/python3.13', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.19/reference_appendices/interpreter_discovery.html for more information.
+ok: [newvm]
+
+TASK [Install required packages] ***********************************************
+ok: [newvm]
+
+TASK [Start Docker] ************************************************************
+ok: [newvm]
+
+TASK [Create project users] ****************************************************
+ok: [newvm] => (item=admin)
+ok: [newvm] => (item=frontend)
+ok: [newvm] => (item=backend)
+
+TASK [Configure admin sudo access] *********************************************
+ok: [newvm]
+
+TASK [Create admin SSH directory] **********************************************
+ok: [newvm]
+
+TASK [Authorize admin SSH key] *************************************************
+ok: [newvm]
+
+TASK [Validate SSH configuration] **********************************************
+ok: [newvm]
+
+TASK [Enable SSH] **************************************************************
+ok: [newvm]
+
+TASK [Clone application repository] ********************************************
+ok: [newvm]
+
+TASK [Restrict backend directories to backend user] ****************************
+ok: [newvm] => (item=db)
+ok: [newvm] => (item=api)
+ok: [newvm] => (item=nginx)
+
+TASK [Restrict frontend directory to frontend user] ****************************
+ok: [newvm]
+
+TASK [Set Compose file permissions] ********************************************
+ok: [newvm]
+
+TASK [Check Docker Compose plugin] *********************************************
+ok: [newvm]
+
+TASK [Select Compose command] **************************************************
+ok: [newvm]
+
+TASK [Verify selected Compose command] *****************************************
+ok: [newvm]
+
+TASK [Validate application Compose configuration] ******************************
+ok: [newvm]
+
+TASK [Install Dressing systemd service] ****************************************
+ok: [newvm]
+
+TASK [Apply pending service changes] *******************************************
+
+TASK [Enable and start Dressing] ***********************************************
+ok: [newvm]
+
+TASK [Test project users exist] ************************************************
+ok: [newvm] => (item=admin)
+ok: [newvm] => (item=frontend)
+ok: [newvm] => (item=backend)
+
+TASK [Test admin sudo privileges] **********************************************
+ok: [newvm]
+
+TASK [Test frontend cannot read backend directory] *****************************
+ok: [newvm]
+
+TASK [Test backend cannot read frontend directory] *****************************
+ok: [newvm]
+
+TASK [Test Docker daemon responds] *********************************************
+ok: [newvm]
+
+TASK [Test Dressing service is enabled] ****************************************
+ok: [newvm]
+
+TASK [Test Dressing service is active] *****************************************
+ok: [newvm]
+
+TASK [Test application API] ****************************************************
+ok: [newvm]
+
+PLAY RECAP *********************************************************************
+newvm                      : ok=27   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

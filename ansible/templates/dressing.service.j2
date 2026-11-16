@@ -1,0 +1,16 @@
+[Unit]
+Description=Dressing project
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory={{ project_dir }}
+ExecStart={{ compose_command }} up -d --build
+ExecStop={{ compose_command }} down
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,45 @@
+Mon Nov 16 13:00:04 UTC 2026
+newvm
+enabled
+● dressing.service - Dressing project
+     Loaded: loaded (/etc/systemd/system/dressing.service; enabled; preset: enabled)
+     Active: active (exited) since Mon 2026-11-16 12:51:54 UTC; 8min ago
+ Invocation: 528200f22b4545e99ee6bf865ebc7685
+   Main PID: 3449 (code=exited, status=0/SUCCESS)
+   Mem peak: 23.9M
+        CPU: 392ms
+
+Nov 16 12:51:48 newvm docker[3462]:  Container dressing-project-nginx-1  Created
+Nov 16 12:51:48 newvm docker[3462]:  Container dressing-project-db-1  Starting
+Nov 16 12:51:49 newvm docker[3462]:  Container dressing-project-db-1  Started
+Nov 16 12:51:49 newvm docker[3462]:  Container dressing-project-db-1  Waiting
+Nov 16 12:51:53 newvm docker[3462]:  Container dressing-project-db-1  Healthy
+Nov 16 12:51:53 newvm docker[3462]:  Container dressing-project-api-1  Starting
+Nov 16 12:51:53 newvm docker[3462]:  Container dressing-project-api-1  Started
+Nov 16 12:51:53 newvm docker[3462]:  Container dressing-project-nginx-1  Starting
+Nov 16 12:51:54 newvm docker[3462]:  Container dressing-project-nginx-1  Started
+Nov 16 12:51:54 newvm systemd[1]: Finished dressing.service - Dressing project.
+CONTAINER ID   IMAGE                  COMMAND                  CREATED         STATUS                   PORTS                                   NAMES
+b68ae311c558   nginx:alpine           "/docker-entrypoint.…"   8 minutes ago   Up 8 minutes             0.0.0.0:8080->80/tcp, :::8080->80/tcp   dressing-project-nginx-1
+bdc3665ff3eb   dressing-project-api   "docker-entrypoint.s…"   8 minutes ago   Up 8 minutes             3000/tcp                                dressing-project-api-1
+907988cc5623   postgres:16-alpine     "docker-entrypoint.s…"   8 minutes ago   Up 8 minutes (healthy)   5432/tcp                                dressing-project-db-1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   140    HTTP/1.1 200 OK
+Server: nginx/1.31.8
+Date: Mon, 16 Nov 2026 13:00:05 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+
+[{"id":2,"name":"Blue jeans","created_at":"2026-11-16T12:51:51.868Z"},{"id":1,"name":"White shirt","created_at":"2026-11-16T12:51:51.868Z"}]0   140    0     0   4292      0 --:--:-- --:--:-- --:--:--  4375
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0   153    0     0HTTP/1.1 403 Forbidden
+Server: nginx/1.31.8
+Date: Mon, 16 Nov 2026 13:00:05 GMT
+Content-Type: text/html
+Content-Length: 153
+Connection: keep-alive
+
+    0     0      0      0 --:--:-- --:--:-- --:--:--     0

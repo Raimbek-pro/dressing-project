@@ -14,7 +14,7 @@ services:
       retries: 10
 
   api:
-    build: ./api
+    build: raiymbekkk/dressing-api:1.0
     environment:
       DATABASE_URL: postgres://app:app@db:5432/dressing
     depends_on:

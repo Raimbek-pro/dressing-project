@@ -15,8 +15,8 @@ TF_DIR="$ROOT_DIR/terraform"
 ANSIBLE_DIR="$ROOT_DIR/ansible"
 INVENTORY_FILE="$ANSIBLE_DIR/inventory-tf.ini"
 SSH_USER="${SSH_USER:-raimbekq75}"
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/gcp_dressing}"
-SSH_PUB_KEY="${SSH_PUB_KEY:-$HOME/.ssh/gcp_dressing.pub}"
+SSH_KEY="${SSH_KEY:-$HOME/.ssh/dressing_automation_bot}"
+SSH_PUB_KEY="${SSH_PUB_KEY:-$HOME/.ssh/dressing_automation_bot.pub}"
 
 require_cmd() {
   if ! command -v "$1" >/dev/null 2>&1; then

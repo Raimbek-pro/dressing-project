@@ -6,7 +6,7 @@
   vars:
     project_dir: /opt/dressing-project
     project_repository: https://github.com/Raimbek-pro/dressing-project.git
-    admin_public_key_path: "{{ lookup('env', 'HOME') }}/.ssh/gcp_dressing.pub"
+    admin_public_key_path: "{{ lookup('env', 'HOME') }}/.ssh/dressing_automation_bot.pub"
     admin_public_key: "{{ lookup('file', admin_public_key_path) }}"
 
   tasks:

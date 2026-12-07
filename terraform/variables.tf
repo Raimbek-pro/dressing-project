@@ -43,5 +43,5 @@ variable "ssh_user" {
 variable "ssh_public_key_path" {
   description = "Path to SSH public key injected into tf-newvm metadata for Ansible"
   type        = string
-  default     = "~/.ssh/gcp_dressing.pub"
+  default     = "~/.ssh/dressing_automation_bot.pub"
 }

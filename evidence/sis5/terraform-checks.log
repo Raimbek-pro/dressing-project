@@ -1,0 +1,27 @@
+=== DATE ===
+Mon Dec  7 12:05:59 UTC 2026
+
+=== TERRAFORM VERSION ===
+Terraform v1.11.4
+on darwin_arm64
+
+Your version of Terraform is out of date! The latest version
+is 1.17.3. You can update by downloading from https://developer.hashicorp.com/terraform/install
+
+=== TERRAFORM STATE LIST ===
+data.google_compute_network.dressing_vpc
+data.google_compute_subnetwork.dressing_subnet
+google_compute_instance.dressing_app
+google_compute_instance.dressing_db
+google_compute_instance.newvm
+
+=== TERRAFORM OUTPUT ===
+tf_dressing_app_ip = "10.10.0.31"
+tf_dressing_db_ip = "10.10.0.32"
+tf_newvm_ip = "10.10.0.30"
+
+=== GCP INSTANCES (tf-*) ===
+NAME             ZONE           MACHINE_TYPE  NETWORK_IP             NAT_IP                        STATUS
+tf-dressing-app  us-central1-a  e2-micro      10.10.0.31             136.111.217.33                RUNNING
+tf-dressing-db   us-central1-a  e2-micro      10.10.0.32             35.254.183.186                RUNNING
+tf-newvm         us-central1-c  e2-medium     10.128.0.6,10.10.0.30  34.132.194.235,35.193.84.221  RUNNING

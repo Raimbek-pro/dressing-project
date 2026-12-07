@@ -6,7 +6,8 @@
   vars:
     project_dir: /opt/dressing-project
     project_repository: https://github.com/Raimbek-pro/dressing-project.git
-    admin_public_key: "{{ lookup('file', '/home/raimbekq75/.ssh/ansible_dressing2.pub') }}"
+    admin_public_key_path: "{{ lookup('env', 'HOME') }}/.ssh/gcp_dressing.pub"
+    admin_public_key: "{{ lookup('file', admin_public_key_path) }}"
 
   tasks:
     - name: Install required packages

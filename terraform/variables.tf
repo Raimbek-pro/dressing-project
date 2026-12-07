@@ -33,3 +33,15 @@ variable "subnet_name" {
   type        = string
   default     = "dressing-subnet"
 }
+
+variable "ssh_user" {
+  description = "Linux username for SSH access (used by Ansible)"
+  type        = string
+  default     = "raimbekq75"
+}
+
+variable "ssh_public_key_path" {
+  description = "Path to SSH public key injected into tf-newvm metadata for Ansible"
+  type        = string
+  default     = "~/.ssh/gcp_dressing.pub"
+}

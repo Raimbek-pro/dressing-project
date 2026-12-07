@@ -40,6 +40,10 @@ resource "google_compute_instance" "newvm" {
     enable_vtpm                 = true
     enable_integrity_monitoring = true
   }
+
+  metadata = {
+    ssh-keys = "${var.ssh_user}:${trimspace(file(pathexpand(var.ssh_public_key_path)))}"
+  }
 }
 
 # 2. tf-dressing-app (e2-micro, 20 GB pd-standard, dressing-vpc)

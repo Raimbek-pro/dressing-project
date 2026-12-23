@@ -1,4 +1,9 @@
 terraform {
+  backend "gcs" {
+    bucket = "dressing-511407-tfstate"
+    prefix = "terraform/state"
+  }
+
   required_providers {
     google = {
       source  = "hashicorp/google"
